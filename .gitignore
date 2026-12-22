@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Private keys
+*.pem
+*.key
+
+# VM files
+*.vmdk
+*.vdi
+*.ova
+
+# Raw packet captures
+*.pcap
+*.pcapng
