@@ -1,11 +1,15 @@
-# Networking Notes Index
+# Networking and Protocol Notes
 
-1. [Foundations, OSI and TCP/IP](01_Foundations_OSI_TCPIP.md)
-2. [IP addressing and subnetting](02_IP_Addressing_Subnetting.md)
-3. [Ethernet, ARP, switching and routing](03_Ethernet_ARP_Switching_Routing.md)
-4. [TCP, UDP, ICMP and ports](04_TCP_UDP_ICMP_Ports.md)
-5. [DNS, DHCP, NAT and VLANs](05_DNS_DHCP_NAT_VLAN.md)
-6. [HTTP, HTTPS and TLS](06_HTTP_HTTPS_TLS.md)
-7. [Common protocols and services](07_Common_Protocols_Services.md)
-8. [Wireshark and tcpdump](08_Wireshark_Tcpdump.md)
-9. [Network defence and wireless](09_Network_Defence_Wireless.md)
+This index links to the technical reference chapters in this folder. It contains no study timetable or semester sequence.
+
+- [01 Network Models And Encapsulation](01_Network_Models_And_Encapsulation.md)
+- [02 IPv4 IPv6 Subnetting](02_IPv4_IPv6_Subnetting.md)
+- [03 Ethernet ARP Switching Routing](03_Ethernet_ARP_Switching_Routing.md)
+- [04 TCP UDP ICMP Transport](04_TCP_UDP_ICMP_Transport.md)
+- [05 DNS DHCP NAT VLAN](05_DNS_DHCP_NAT_VLAN.md)
+- [06 HTTP HTTPS TLS](06_HTTP_HTTPS_TLS.md)
+- [07 Enterprise Protocols](07_Enterprise_Protocols.md)
+- [08 Packet Analysis Wireshark Tcpdump](08_Packet_Analysis_Wireshark_Tcpdump.md)
+- [09 Firewalls VPN IDS IPS](09_Firewalls_VPN_IDS_IPS.md)
+- [10 Wireless Network Security](10_Wireless_Network_Security.md)
+- [11 Network Troubleshooting And Baselines](11_Network_Troubleshooting_And_Baselines.md)

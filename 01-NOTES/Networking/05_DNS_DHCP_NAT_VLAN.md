@@ -1,57 +1,64 @@
-# DNS, DHCP, NAT, VLANs and Routing Services
+# DNS, DHCP, NAT and Network Address Management
 
-## 1. DNS
+## DNS architecture
 
-DNS maps names to records. A resolver obtains answers from authoritative DNS servers and caches responses where allowed.
+The Domain Name System is a distributed, hierarchical naming database. A stub resolver asks a recursive resolver; the recursive resolver uses cached records or queries the DNS hierarchy: root, TLD and authoritative name servers. A recursive resolver performs work on behalf of the client; an authoritative server publishes records for a zone.
 
-Common record types:
-- `A`: name to IPv4 address.
-- `AAAA`: name to IPv6 address.
-- `CNAME`: alias to another name.
-- `MX`: mail exchangers.
+Common records:
+
+- `A`: hostname to IPv4 address.
+- `AAAA`: hostname to IPv6 address.
+- `CNAME`: alias to canonical name (not normally used at a zone apex in traditional DNS).
+- `MX`: mail exchangers and priorities.
 - `NS`: authoritative name servers.
-- `TXT`: text data, often used for verification and email policy.
-- `SOA`: zone authority and serial/timing data.
+- `SOA`: zone authority and serial/timing metadata.
+- `TXT`: arbitrary text records used for verification and email policy.
 - `PTR`: reverse lookup.
-- `CAA`: which certificate authorities may issue certificates for a domain.
+- `SRV`: service location.
+- `CAA`: which certificate authorities may issue for a domain.
+
+DNS uses UDP/53 for many queries and TCP/53 for zone transfers and cases requiring TCP. EDNS(0) expands DNS capabilities. TTL controls caching duration. Negative caching stores some failed lookup results.
+
+## DNS security
+
+Risks include cache poisoning, spoofed responses, rogue resolvers, unauthorised zone transfer, dangling records/subdomain takeover, DNS tunnelling, malicious domains and DNS rebinding. Defences include randomised source ports and transaction IDs, source validation, resolver controls, response rate limiting, restricted zone transfers, DNSSEC validation, logging, allowlists where suitable and secure registrar/account practices.
+
+DNSSEC authenticates DNS data using digital signatures and a chain of trust; it does not encrypt DNS queries or hide browsing. DoH and DoT encrypt the channel to a resolver but shift trust to that resolver. They do not automatically make the answer trustworthy.
+
+Commands:
 
 ```bash
-dig example.com
 dig example.com A
 dig example.com AAAA
 dig example.com MX
-dig +short example.com
+dig +trace example.com
+dig -x 192.0.2.10
 nslookup example.com
+host -t NS example.com
 ```
 
-DNS security topics include cache poisoning, DNSSEC, encrypted DNS transports (DoT/DoH), domain hijacking and defensive monitoring. DNSSEC provides origin authentication and data integrity for DNS data; it does not encrypt queries.
+Use domains you own or documentation domains for testing.
 
-## 2. DHCP
+## DHCP
 
-DHCPv4 commonly follows DORA:
-1. Discover — client seeks a DHCP server.
-2. Offer — server offers configuration.
-3. Request — client requests the offer.
-4. Acknowledge — server confirms the lease.
+DHCPv4 uses UDP ports 67 (server) and 68 (client). DORA: Discover, Offer, Request, Acknowledge. Options can deliver subnet mask, router, DNS servers, lease time, NTP and other configuration. DHCP relay forwards requests across routed networks. Reservations map a client identifier/MAC to a known address but MAC addresses can be spoofed.
 
-A lease may include IP, subnet mask, default gateway, DNS servers and lease time. DHCP snooping and network segmentation can help defend against rogue DHCP servers on managed switches.
+Security problems: rogue DHCP servers, starvation, malicious option injection and misconfigured relay. Network access control, switch DHCP snooping, trusted server ports, VLAN controls and monitoring reduce risk.
 
-## 3. NAT and PAT
+## NAT
 
-Network Address Translation changes address information as packets cross a router/firewall. PAT (port address translation) allows many private devices to share one public IPv4 address by tracking transport ports. NAT is not itself a firewall or a complete security control.
+- Static NAT: fixed mapping.
+- Dynamic NAT: mapping from a pool.
+- PAT/NAPT: many internal endpoints share an external IP using ports.
+- DNAT/port forwarding: inbound destination translation.
+- SNAT: source translation, often for outbound connections.
 
-## 4. VLANs and segmentation
+NAT changes packet headers and state. It can complicate IPsec, logging, geolocation, end-to-end connectivity and incident attribution. Record original and translated tuples where possible. NAT should not be used as a substitute for access controls.
 
-A VLAN separates Layer 2 broadcast domains. Network segmentation limits reachability between groups of devices. Use firewall/ACL policy to restrict communication to what is required. Misconfigured trunk ports, native VLANs and inter-VLAN routing can undermine segmentation.
+## VLAN and addressing design
 
-## 5. Routing basics
+An IP subnet often maps to a VLAN, but the two are different concepts: VLAN is Layer 2; subnet is Layer 3. A network can have multiple subnets on a VLAN or multiple VLANs in an address plan depending on design. Use an IP address management (IPAM) inventory, document DHCP scopes, gateways, DNS and static reservations, and avoid overlap between on-premises and cloud address spaces.
 
-A route specifies where traffic for a destination prefix should be sent. The default route (`0.0.0.0/0` for IPv4 or `::/0` for IPv6) is used when no more-specific route matches. Longer prefixes generally win (longest-prefix match).
+## Operations
 
-## Resources
-
-- [Cloudflare Learning Center — DNS](https://www.cloudflare.com/learning/dns/what-is-dns/)
-- [RFC 1034 — DNS concepts](https://www.rfc-editor.org/rfc/rfc1034)
-- [RFC 1035 — DNS specification](https://www.rfc-editor.org/rfc/rfc1035)
-- [RFC 2131 — DHCP](https://www.rfc-editor.org/rfc/rfc2131)
-- [RFC 3022 — Traditional NAT](https://www.rfc-editor.org/rfc/rfc3022)
+Inspect the local resolver configuration (`resolvectl status`, `/etc/resolv.conf`, Windows `Get-DnsClientServerAddress`), DHCP lease and routing state. Clear caches only when justified and record the prior state. A DNS failure can be name resolution, routing, firewall, authoritative data, resolver cache or DNSSEC validation—not simply “the Internet is down.”

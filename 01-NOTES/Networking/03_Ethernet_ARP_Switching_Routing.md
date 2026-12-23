@@ -1,46 +1,56 @@
-# Ethernet, MAC, ARP, Switching and Routing
+# Ethernet, ARP, Switching, VLANs and Routing
 
-## 1. MAC and Ethernet
+## Ethernet and frames
 
-A MAC address is a link-layer identifier used on a local network segment. Ethernet frames include source/destination MAC addresses, an EtherType/length field, payload and frame-check information. MAC addresses are not substitutes for IP addresses: IP is used for network-layer addressing and routing across networks.
+Ethernet defines link-layer framing and addressing. A frame includes destination MAC, source MAC, EtherType/length, payload and frame check sequence. The FCS detects transmission errors; it is not cryptographic integrity. Switches learn source MAC addresses on ports and forward unicast frames using a MAC address table. Unknown unicast and broadcast traffic may be flooded within the VLAN.
 
-## 2. ARP (IPv4)
+A switch is a Layer-2 forwarding device; a router forwards between Layer-3 networks. Modern switches can perform Layer-3 routing as well. A collision domain and broadcast domain are different: switched full-duplex Ethernet eliminates classic shared-hub collisions, while VLANs divide broadcast domains.
 
-Address Resolution Protocol maps an IPv4 address to a MAC address on the local link. A host checks its ARP cache; if the mapping is unknown, it may broadcast an ARP request and receive a reply. ARP is local-link scoped and can be abused through spoofing/poisoning on susceptible networks. Defences include switched-network controls, segmentation, monitoring and secure design.
+## ARP
+
+IPv4 Address Resolution Protocol maps a local IPv4 address to a MAC address. A host broadcasts an ARP request and the owner usually replies with an ARP response. Hosts cache mappings temporarily. Gratuitous ARP announces or probes an address. ARP has no native authentication, enabling spoofing/poisoning on an untrusted LAN. Defences include segmentation, switch protections such as Dynamic ARP Inspection where supported, DHCP snooping, static bindings for critical cases and encrypted higher-layer protocols.
+
+IPv6 uses Neighbor Discovery (ICMPv6) rather than ARP; protections and monitoring must account for NDP and Router Advertisements.
+
+## Switching and loop prevention
+
+Switching tables map MAC addresses to ports. A switching loop can multiply broadcast frames and destabilise a LAN. Spanning Tree Protocol (STP) prevents loops by placing redundant links into a non-forwarding state; Rapid STP converges more quickly. Link aggregation combines links for bandwidth/resilience. Port security can limit learned MAC addresses but should not be treated as strong authentication.
+
+## VLANs and trunking
+
+A VLAN is a logical Layer-2 broadcast domain. Access ports usually carry one untagged VLAN; trunk ports carry multiple VLANs using IEEE 802.1Q tags. Native VLAN handling and allowed VLAN lists must be configured consistently. VLANs provide separation, but inter-VLAN routing, firewall policy and switch configuration determine whether zones can communicate. A VLAN alone is not a complete security boundary.
+
+Common mistakes include allowing all VLANs on trunks, using inconsistent native VLANs, leaving unused ports active, placing management interfaces in user VLANs and permitting broad inter-VLAN access.
+
+## Routing
+
+Routers inspect the destination IP address and forward packets according to a routing table. Concepts:
+- Connected route: directly attached network.
+- Static route: manually configured path.
+- Default route: used when no more-specific route matches.
+- Dynamic routing: routers exchange reachability information.
+- Longest-prefix match: most-specific matching prefix wins.
+- Administrative distance/preference and metric: influence route selection within a vendor's routing model.
+
+Interior Gateway Protocols include OSPF and IS-IS; BGP is used for inter-domain and some large internal routing. Understand the control plane (route learning/selection) and data plane (packet forwarding). Routing loops, route leaks, misadvertisements and weak route filtering can cause availability or security incidents.
+
+## NAT and segmentation
+
+NAT changes addresses and sometimes ports as packets pass through a device. PAT/NAPT allows many private hosts to share an external address by translating transport ports. NAT can obscure internal addressing but does not replace firewall policy, endpoint security or authentication. Segmentation uses VLANs, subnets, security groups, ACLs and firewalls to constrain communication between trust zones.
+
+## Operational commands
 
 ```bash
+ip link
+ip addr
 ip neigh
-arp -a       # if the legacy arp utility is installed
-```
-
-IPv6 uses Neighbor Discovery Protocol rather than ARP.
-
-## 3. Switching
-
-A Layer 2 switch learns source MAC addresses and the ports on which they appear, then forwards frames based on its MAC table. Unknown unicast and broadcast handling depends on frame/switch behaviour. VLANs create separate Layer 2 broadcast domains logically.
-
-## 4. Routing
-
-Routers forward IP packets between networks using routing tables. A routing decision generally uses longest-prefix match. A host sends traffic for destinations outside its local subnet to a default gateway.
-
-```bash
 ip route
-ip route get 1.1.1.1
+bridge link
+bridge vlan show
 ```
 
-Dynamic routing protocols include OSPF and BGP; learn their purpose and security considerations after basic routing.
+On managed switches, use vendor commands to inspect MAC tables, trunk status, spanning tree and interface counters. Record configuration changes and maintain known-good backups.
 
-## 5. VLANs
+## Defensive checklist
 
-A VLAN logically separates Layer 2 networks. 802.1Q tagging identifies VLAN membership on trunk links. VLANs are not a complete security boundary by themselves; routing, ACLs, firewall policy and correct switch configuration matter.
-
-## Practice
-
-Use your home router or an isolated lab. Inspect the default route and neighbour table. Draw a diagram with laptop, switch, router, gateway and remote server. Explain which MAC address is used on the first hop and why the destination IP remains the remote server's IP (subject to NAT/proxy behaviour).
-
-## Resources
-
-- [Cisco Networking Academy](https://www.netacad.com/)
-- [RFC 826 — ARP](https://www.rfc-editor.org/rfc/rfc826)
-- [RFC 8200 — IPv6](https://www.rfc-editor.org/rfc/rfc8200)
-- [Cloudflare — Router](https://www.cloudflare.com/learning/network-layer/what-is-a-router/)
+Disable unused ports; use 802.1X where appropriate; restrict trunk VLANs; protect management planes; use secure management protocols; monitor ARP/NDP anomalies; implement change control; separate user, server, guest, management and critical-device networks; and review inter-zone rules.

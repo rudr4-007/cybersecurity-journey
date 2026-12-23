@@ -1,36 +1,28 @@
-# 01-NOTES — Cybersecurity Knowledge Base
+# Cybersecurity Technical Notes — Complete Reference Library
 
-This folder is your long-term technical notebook. It is organised into four study areas:
+This repository contains subject notes, technical explanations, command references, worked examples, defensive guidance, lab-safe exercises, and reference links. It is a knowledge base, not a semester schedule or learning plan.
 
-- **Linux** — terminal, filesystem, shell, Bash, administration, Kali and command-line tools.
-- **Networking** — communication, IP addressing, protocols, packet analysis and network defence.
-- **Python** — automation, files, parsing, sockets, APIs, cryptography basics and secure tool development.
-- **Security_Fundamentals** — core security, web security, pentesting, red/blue teams, cloud, forensics and advanced specialisations.
+## Contents
 
-## How to use these notes
+- `Networking/` — protocols, addressing, routing, packet analysis, network security and wireless.
+- `Linux/` — shell, filesystem, permissions, processes, Bash, networking, Kali/Parrot and hardening.
+- `Python/` — language, files, networking, HTTP/APIs, automation, concurrency, secure coding and tooling.
+- `Computer_Science/` — C, C++, JavaScript, SQL/DBMS, DSA, operating systems, architecture, assembly, mathematics, compilers and Go.
+- `Windows_Active_Directory/` — Windows internals, PowerShell, event logging, AD, Kerberos, LDAP, NTLM and identity defence.
+- `Security_Fundamentals/` — security principles, cryptography, identity, AppSec, pentesting, recon, red team, blue team, DFIR, cloud and specialist areas.
+- `Projects/` — technical specifications, architecture, implementation notes, validation and documentation standards for portfolio-grade projects.
+- `RESOURCES_MASTER_INDEX.md` — free and open learning material, official documentation, labs and tool references.
 
-1. Start with `00-START-HERE.md`.
-2. Follow the folder index (`README.md`) and read one note at a time.
-3. Reproduce commands in your own machine or a deliberately vulnerable lab; type commands yourself.
-4. Add your own observations to the end of the relevant note.
-5. Commit updates with clear Git messages and push them to GitHub.
-6. Revisit the notes and update tool versions/links when needed.
+## How to use a subject note
 
-## Safety and legal boundary
+A note aims to explain: what a technology is; why it exists; how it works; its security properties and failure modes; important commands or code; how to inspect it; how to defend it; and where authoritative details are maintained. Examples using scanners, proxies, exploitation frameworks, wireless tools, or vulnerable applications are restricted to a local lab or explicitly authorised scope.
 
-Only assess devices, websites, networks, accounts and applications that you own or have explicit written permission to test. Public accessibility is not permission. Respect the scope and rate limits of CTFs and bug-bounty programmes. Use isolated VMs for vulnerable applications and malware analysis. Never publish credentials, private keys, tokens, personal data, sensitive packet captures or unredacted client information.
+## Scope and limitations
 
-## Suggested progression
+Cybersecurity is too broad to be exhaustively contained in a finite set of notes. This edition covers the subjects explicitly named in the accompanying career-roadmap PDF and the related discussion, with deeper treatment of core topics and explicit boundaries where a specialist field needs its own text, lab, or formal specification. Product versions, cloud pricing, free tiers, and tool commands change; always verify current vendor documentation.
 
-| Stage | Priorities |
-|---|---|
-| First 4–6 weeks | Linux 00–04; Networking 01–05; Python 01–02 |
-| Months 2–4 | Linux 05–08; Networking 06–09; Python 03–05 |
-| Months 4–8 | Security Fundamentals 01–07; Python 06–07 |
-| Year 2 onward | Security Fundamentals 08–14 and advanced tracks |
+These notes do not guarantee a job or compensation level. Career outcomes depend on practical ability, engineering quality, experience, communication, interviews and the labour market. Notes are a foundation for doing the work, not a substitute for performing it.
 
-These notes are a study guide, not a substitute for official documentation. Commands can vary by distribution and version. Check manuals before using unfamiliar options.
+## Safety
 
-## Resource index
-
-See [RESOURCES_MASTER_INDEX.md](RESOURCES_MASTER_INDEX.md) for a consolidated directory of free official documentation, courses, interactive labs and tool references.
+Only test systems for which you own the asset or have explicit written authorisation. A public IP, website, Wi-Fi network, account, API or exposed service is not automatically in scope. Preserve evidence, minimise impact, respect rate limits and programme rules, and never publish credentials, keys, tokens, personal data or sensitive client artefacts.
